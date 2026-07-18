@@ -1143,7 +1143,7 @@ git commit -m "feat: add Claude-backed semantic plan critic"
 - Create: `declutter/planner.py`
 - Test: `tests/test_planner.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_planner.py
@@ -1247,12 +1247,12 @@ def test_prior_feedback_passed_to_next_categorize_call():
     assert received_feedback[2] == "spread it out"
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_planner.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.planner'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/planner.py
@@ -1326,12 +1326,12 @@ def run(manifest, categorize_fn, critique_fn, compute_metrics_fn, max_passes=3):
     )
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_planner.py -v`
 Expected: PASS (5 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/planner.py tests/test_planner.py
@@ -1346,7 +1346,7 @@ git commit -m "feat: add categorize/critique retry loop with best-of-N fallback"
 - Create: `declutter/executor.py`
 - Test: `tests/test_executor.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_executor.py
@@ -1473,12 +1473,12 @@ def test_partial_failure_leaves_accurate_log_and_undo_only_reverts_done(tmp_path
     assert (tmp_path / "a.txt").read_text() == "A"
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_executor.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.executor'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/executor.py
@@ -1575,12 +1575,12 @@ def undo(undo_log_path) -> None:
             dest.unlink()
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_executor.py -v`
 Expected: PASS (7 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/executor.py tests/test_executor.py
@@ -2086,6 +2086,21 @@ Added 6 regression tests covering all of the above (case-variant/AppleDouble exc
 - **`categorizer.py` and `critic.py` both hand-built JSON-like prompt strings with f-string interpolation** (`f'{{"src_path": "{m["src_path"]}", ...}}'`) instead of `json.dumps(...)` (already imported in both files). `code-review` flagged it PLAUSIBLE as a correctness gap — a filename containing a literal double quote or backslash (legal on macOS/Linux) would produce a structurally broken prompt fragment sent to Claude, no Python crash but corrupted input. `ponytail-review` flagged the same lines as `stdlib:` — reinventing JSON serialization the stdlib already does. Fixed: both now build the line dict and pass it through `json.dumps(...)`, which also closes the quote-escaping gap as a side effect. Committed (`8a8958d`). 42/42 still passing after the fix.
 
 **Secondary note, not fixed (lower confidence, no caller yet):** `propose_plan` and `score_plan` trust `json.loads` output's shape without validating it — e.g. `score_plan` would raise a bare `KeyError` if Claude's JSON response omitted `"score"`, inconsistent with this codebase's established pattern (from Checkpoint 2) of clear errors over bare exceptions. No caller exists yet (`planner.py` is Task 9), so this rides along to Checkpoint 5 rather than blocking now.
+
+### Checkpoint 5 (2026-07-18) — Task 9
+
+`planner.py` (the categorize/critique retry loop with best-of-N fallback) built per plan, plus the empty-manifest early-return guard deferred from Checkpoint 2: `run()` now short-circuits to a non-convergent no-op result before calling `categorize_fn`/`critique_fn` at all when `manifest` is empty, instead of burning 3 wasted Claude calls. New regression test (`test_empty_manifest_returns_immediately_without_api_calls`) asserts zero calls to either fn. This also resolves Checkpoint 3's manifest/plan length-consistency question by contract: the design spec confirms `categorizer.py` receives an *already-filtered* manifest (manual_only excluded upstream, `cli.py`'s job in Task 11), so `planner.run()`'s `manifest` param and the `plan` it produces are guaranteed equal-population by the caller, not by `planner.py` re-filtering. Documented as a code comment on `run()`. Committed (`b05c6f9`). 47/47 tests passing.
+
+`code-review` (medium) + `ponytail-review` run against the diff since `8a8958d`. Both clean — no findings, nothing to cut.
+
+### Checkpoint 6 (2026-07-18) — Task 10
+
+`executor.py` (collision-safe, checksum-verified moves + append-only undo log) built exactly per plan, committed (`0ca7dd6`). 54/54 tests passing.
+
+`code-review` (medium) + `ponytail-review` run against the diff since `b05c6f9`. `ponytail-review`: nothing to cut (the same-filesystem-rename vs. cross-filesystem-checksum-copy branching is required complexity for the spec's own "checksum-verified moves" guarantee). `code-review` surfaced one real, fixed finding and one deferred lower-severity note:
+
+- **Path traversal via unsanitized `dest_folder`** — `apply_plan` computed `dest_folder = target_dir / item["dest_folder"]` with no check that the result stays inside `target_dir`. Since `dest_folder` comes from `plan.json` (LLM output the user can also hand-edit before running `apply`), a value like `"../../.ssh"` resolves outside the target directory entirely — verified directly: `(target_dir / "../../etc").resolve()` lands at `/private/etc`, and `os.rename`/`shutil.copy2` would write there. Fixed: resolve `dest_folder` and reject (log as `"skipped"`, reason `"dest_folder escapes target directory"`) anything not `.is_relative_to()` the resolved target dir, checked before any filesystem write. New regression test `test_rejects_dest_folder_that_escapes_target_dir`. Committed (`b9f1d9b`). 55/55 tests passing after the fix.
+- **Deferred, not fixed (narrow, lower severity):** on the cross-filesystem copy path, if `shutil.copy2` and its checksum both succeed but the subsequent `src.unlink()` itself raises `OSError` (e.g. an immutable/read-only source flag), the whole operation is caught by the same `except OSError` and logged `status: "failed"` — but a verified-good copy already landed at `dest`. `undo()` only processes `status == "done"` entries, so that copy becomes untracked. Needs cross-device apply plus a delete-specific permission failure to trigger; same-filesystem is the overwhelmingly common case for a Desktop reorg, so not fixed now.
 
 ### Resuming from a fresh session
 
