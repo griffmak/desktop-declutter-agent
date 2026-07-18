@@ -29,6 +29,7 @@ def _unique_dest(dest_folder: Path, filename: str) -> Path:
 
 def apply_plan(plan: list[dict], target_dir, undo_log_path) -> None:
     target_dir = Path(target_dir)
+    target_dir_resolved = target_dir.resolve()
     with open(undo_log_path, "a") as log:
         for item in plan:
             src = Path(item["src_path"])
@@ -38,6 +39,16 @@ def apply_plan(plan: list[dict], target_dir, undo_log_path) -> None:
             if not src.exists():
                 entry["status"] = "skipped"
                 entry["reason"] = "source missing at apply time"
+                log.write(json.dumps(entry) + "\n")
+                log.flush()
+                continue
+
+            # dest_folder comes from plan.json (LLM output, hand-editable by the
+            # user) — reject "../" segments that would resolve outside target_dir
+            # before touching the filesystem.
+            if not dest_folder.resolve().is_relative_to(target_dir_resolved):
+                entry["status"] = "skipped"
+                entry["reason"] = "dest_folder escapes target directory"
                 log.write(json.dumps(entry) + "\n")
                 log.flush()
                 continue

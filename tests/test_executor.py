@@ -91,6 +91,23 @@ def test_undo_restores_original_state(tmp_path):
     assert not (tmp_path / "Docs").exists() or not any((tmp_path / "Docs").iterdir())
 
 
+def test_rejects_dest_folder_that_escapes_target_dir(tmp_path):
+    (tmp_path / "a.txt").write_text("A")
+    outside = tmp_path.parent / "outside_declutter_test"
+    plan = [{"src_path": str(tmp_path / "a.txt"), "src_name": "a.txt",
+             "dest_folder": f"../{outside.name}"}]
+    log_path = tmp_path / "undo.jsonl"
+
+    apply_plan(plan, tmp_path, log_path)
+
+    lines = log_path.read_text().strip().splitlines()
+    entry = json.loads(lines[0])
+    assert entry["status"] == "skipped"
+    assert "escapes" in entry["reason"]
+    assert (tmp_path / "a.txt").exists()
+    assert not outside.exists()
+
+
 def test_partial_failure_leaves_accurate_log_and_undo_only_reverts_done(tmp_path, monkeypatch):
     (tmp_path / "a.txt").write_text("A")
     (tmp_path / "b.txt").write_text("B")
