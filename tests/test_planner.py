@@ -98,6 +98,74 @@ def test_prior_feedback_passed_to_next_categorize_call():
     assert received_feedback[2] == "spread it out"
 
 
+def test_on_pass_called_once_per_completed_pass():
+    manifest = _manifest(6)
+    seen = []
+
+    def categorize_fn(mf, prior_feedback=None):
+        return _bad_plan(manifest)
+
+    def critique_fn(mf, plan):
+        return {"score": 0.2, "feedback": "no"}
+
+    run(manifest, categorize_fn, critique_fn, compute_metrics, max_passes=3,
+        on_pass=seen.append)
+
+    assert len(seen) == 3
+    assert [p["pass"] for p in seen] == [1, 2, 3]
+    assert seen[0]["critic_score"] == 0.2
+
+
+def test_on_pass_fires_for_the_converging_pass_then_stops():
+    manifest = _manifest(10)
+    plans = [_bad_plan(manifest), _good_plan(manifest)]
+    plan_calls = {"n": 0}
+    seen = []
+
+    def categorize_fn(mf, prior_feedback=None):
+        plan = plans[plan_calls["n"]]
+        plan_calls["n"] += 1
+        return plan
+
+    def critique_fn(mf, plan):
+        is_bad = all(item["dest_folder"] == "Misc" for item in plan)
+        return {"score": 0.3 if is_bad else 0.9, "feedback": "spread files out more"}
+
+    run(manifest, categorize_fn, critique_fn, compute_metrics, max_passes=3,
+        on_pass=seen.append)
+
+    assert len(seen) == 2
+    assert seen[1]["combined_score"] > seen[0]["combined_score"]
+
+
+def test_on_pass_not_called_for_empty_manifest():
+    seen = []
+
+    def categorize_fn(mf, prior_feedback=None):
+        return []
+
+    def critique_fn(mf, plan):
+        return {"score": 0.0, "feedback": ""}
+
+    run([], categorize_fn, critique_fn, compute_metrics, max_passes=3, on_pass=seen.append)
+
+    assert seen == []
+
+
+def test_on_pass_defaults_to_none_and_is_optional():
+    manifest = _manifest(6)
+
+    def categorize_fn(mf, prior_feedback=None):
+        return _bad_plan(manifest)
+
+    def critique_fn(mf, plan):
+        return {"score": 0.2, "feedback": "no"}
+
+    # no on_pass kwarg at all — must not raise
+    result = run(manifest, categorize_fn, critique_fn, compute_metrics, max_passes=3)
+    assert result.passes == 3
+
+
 def test_empty_manifest_returns_immediately_without_api_calls():
     calls = {"categorize": 0, "critique": 0}
 

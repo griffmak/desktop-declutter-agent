@@ -16,7 +16,7 @@ class PlannerResult:
     pass_history: list = field(default_factory=list)
 
 
-def run(manifest, categorize_fn, critique_fn, compute_metrics_fn, max_passes=3):
+def run(manifest, categorize_fn, critique_fn, compute_metrics_fn, max_passes=3, on_pass=None):
     # manifest is expected to already exclude manual_only files (cli.py's job,
     # since those never leave the machine); an empty manifest here means
     # nothing to categorize, so skip straight to a non-convergent no-op
@@ -49,6 +49,9 @@ def run(manifest, categorize_fn, critique_fn, compute_metrics_fn, max_passes=3):
             "critic_score": critic_score,
             "combined_score": combined,
         })
+
+        if on_pass is not None:
+            on_pass(history[-1])
 
         if best is None or combined > best["combined_score"]:
             best = {
