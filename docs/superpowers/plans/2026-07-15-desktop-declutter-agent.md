@@ -525,7 +525,7 @@ git commit -m "feat: add manifest scanner with symlink exclusion and privacy rou
 - Create: `declutter/metrics.py`
 - Test: `tests/test_metrics.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_metrics.py
@@ -609,12 +609,12 @@ def test_empty_plan_returns_zeroed_result():
     assert result["score"] == 0.0
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_metrics.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.metrics'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/metrics.py
@@ -681,12 +681,12 @@ def compute_metrics(manifest: list[dict], plan: list[dict]) -> dict:
     }
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_metrics.py -v`
 Expected: PASS (6 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/metrics.py tests/test_metrics.py
@@ -2034,18 +2034,20 @@ Which approach?
 
 13 tasks batched into 8 human checkpoints. A `code-review` skill pass (8-angle finder + 1-vote verify) runs before 6 of the 8 — skipped only where the diff is too mechanical to yield real findings, or where there's no diff at all.
 
-| # | Tasks | Code-review? |
+| # | Tasks | Review |
 |---|---|---|
 | 1 | 1-2: scaffolding, `privacy_filter.py` | No — trivial |
-| 2 | 3-4: `fixture_generator.py`, `scanner.py` | Yes |
-| 3 | 5: `metrics.py` | Yes |
-| 4 | 6-8: `api_utils.py`, `categorizer.py`, `critic.py` | Yes |
-| 5 | 9: `planner.py` | Yes |
-| 6 | 10: `executor.py` | Yes |
-| 7 | 11-12: `cli.py`, integration tests | Yes |
+| 2 | 3-4: `fixture_generator.py`, `scanner.py` | `code-review` only (as run) |
+| 3 | 5: `metrics.py` | `code-review` + `ponytail-review` |
+| 4 | 6-8: `api_utils.py`, `categorizer.py`, `critic.py` | `code-review` + `ponytail-review` |
+| 5 | 9: `planner.py` | `code-review` + `ponytail-review` |
+| 6 | 10: `executor.py` | `code-review` + `ponytail-review` |
+| 7 | 11-12: `cli.py`, integration tests | `code-review` + `ponytail-review` |
 | 8 | 13: manual smoke test | No — live run, not a diff |
 
-**Review lens:** the `ponytail` plugin (`DietrichGebert/ponytail`, already installed at project scope, v4.8.3) layered on top of `code-review` — a YAGNI/minimal-code discipline (does this need to exist → already in the codebase → stdlib → native → dependency → one-line → minimum), reviewed alongside `code-review`'s correctness-angle findings, not in place of them.
+**Correction on the review lens (2026-07-18):** Checkpoints 1-2 were originally documented as using the `ponytail` plugin as "the review lens" alongside `code-review`. That was never actually true and was never verified before being written down. `ponytail` (`DietrichGebert/ponytail`, installed at project scope, v4.8.3) is a plugin whose baseline `ponytail` skill loads ambiently (minimal-code-writing bias, via always-on hooks) — but it also ships a separate, explicitly-invoked skill called `ponytail-review`, which was never actually run. Checked the skill file directly: `ponytail-review` is real, narrow, and scoped *only* to over-engineering/complexity — "Correctness bugs, security holes, and performance are explicitly out of scope. Route them to a normal review pass, not this one." That's a genuinely different lens from `code-review`'s correctness-first 8 angles, not a superset or a restatement of it.
+
+**Decision going forward:** from Checkpoint 3 onward, run **both** `code-review` (correctness) and `ponytail-review` (over-engineering/what-to-cut) as two separate passes before each review-eligible checkpoint, and present both result sets together. Checkpoints 1-2 are left as-is (only `code-review` ran) rather than retroactively re-reviewed.
 
 ### Checkpoint 1 (2026-07-18) — Tasks 1-2
 
@@ -2068,6 +2070,12 @@ Scaffolding installed, `privacy_filter.py` built. No code-review (trivial/determ
 Added 6 regression tests covering all of the above (case-variant/AppleDouble exclusion, missing/non-directory path errors, the vanishing-file race via a call-counting `os.stat` monkeypatch, invalid `mess_level`, directory-clearing). Full suite: 23/23 passing.
 
 **Deferred, not fixed (forward-looking, not a bug in this diff):** tracing `scanner.py`'s output into the not-yet-built `planner.py` (Task 9) showed that `compute_metrics` (Task 5) hardcodes `passes_threshold=False` for an empty manifest, so an empty or entirely-privacy-filtered scan will burn 3 real wasted Claude API calls in `planner.run()` before reporting non-convergence. **To fix when building Task 9 / Checkpoint 5:** add an early-return guard in `planner.run()` for an empty `manifest`/`eligible` list, short-circuiting before any categorize/critique calls.
+
+### Checkpoint 3 (2026-07-18) — Task 5 — CODE DONE, REVIEW PENDING
+
+`metrics.py` (the deterministic taxonomy scorer, load-bearing evidence for the video's honesty claim) built exactly per plan: test written, verified failing, implemented, verified passing (6/6), committed (`dea70b8`). 29/29 tests passing total across the whole suite.
+
+**Not yet done:** `code-review` and `ponytail-review` haven't been run on this diff yet. Next action for whoever picks this up: run both against the diff since `f5892c9` (the Checkpoint 2 commit), fix any real findings, present to Griffin, then move to Checkpoint 4.
 
 ### Resuming from a fresh session
 
