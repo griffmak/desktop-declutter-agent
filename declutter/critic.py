@@ -19,7 +19,7 @@ def _build_prompt(manifest, plan):
     lines = []
     for item in plan:
         name = names_by_path.get(item["src_path"], item["src_path"])
-        lines.append(f'{{"name": "{name}", "dest_folder": "{item["dest_folder"]}"}}')
+        lines.append(json.dumps({"name": name, "dest_folder": item["dest_folder"]}))
     return "Proposed plan:\n" + "\n".join(lines)
 
 

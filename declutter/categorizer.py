@@ -17,7 +17,7 @@ SYSTEM_PROMPT = (
 
 
 def _build_prompt(manifest, prior_feedback=None):
-    lines = [f'{{"src_path": "{m["src_path"]}", "name": "{m["name"]}", "ext": "{m["ext"]}"}}'
+    lines = [json.dumps({"src_path": m["src_path"], "name": m["name"], "ext": m["ext"]})
              for m in manifest]
     prompt = "Files to organize:\n" + "\n".join(lines)
     if prior_feedback:
