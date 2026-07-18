@@ -1595,7 +1595,7 @@ git commit -m "feat: add safe executor with collision handling, checksums, and u
 - Create: `declutter/cli.py`
 - Test: `tests/test_cli.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_cli.py
@@ -1679,12 +1679,12 @@ def test_plan_writes_output_and_warns_on_non_convergence(tmp_path, capsys):
     assert written["converged"] is False
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_cli.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.cli'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/cli.py
@@ -1805,12 +1805,12 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_cli.py -v`
 Expected: PASS (5 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/cli.py tests/test_cli.py
@@ -1824,7 +1824,7 @@ git commit -m "feat: add scan/plan/apply/undo CLI"
 **Files:**
 - Test: `tests/test_integration.py`
 
-- [ ] **Step 1: Write the integration test (no real API calls — stubbed categorize/critique)**
+- [x] **Step 1: Write the integration test (no real API calls — stubbed categorize/critique)**
 
 ```python
 # tests/test_integration.py
@@ -1914,17 +1914,17 @@ def test_planner_actually_improves_score_pass_over_pass(tmp_path):
     assert result.converged is True
 ```
 
-- [ ] **Step 2: Run to verify it passes (no implementation change needed — this composes existing modules)**
+- [x] **Step 2: Run to verify it passes (no implementation change needed — this composes existing modules)**
 
 Run: `pytest tests/test_integration.py -v`
 Expected: PASS (2 passed)
 
-- [ ] **Step 3: Run the full suite**
+- [x] **Step 3: Run the full suite**
 
 Run: `pytest -v`
 Expected: all tests across all modules PASS
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add tests/test_integration.py
@@ -2101,6 +2101,17 @@ Added 6 regression tests covering all of the above (case-variant/AppleDouble exc
 
 - **Path traversal via unsanitized `dest_folder`** — `apply_plan` computed `dest_folder = target_dir / item["dest_folder"]` with no check that the result stays inside `target_dir`. Since `dest_folder` comes from `plan.json` (LLM output the user can also hand-edit before running `apply`), a value like `"../../.ssh"` resolves outside the target directory entirely — verified directly: `(target_dir / "../../etc").resolve()` lands at `/private/etc`, and `os.rename`/`shutil.copy2` would write there. Fixed: resolve `dest_folder` and reject (log as `"skipped"`, reason `"dest_folder escapes target directory"`) anything not `.is_relative_to()` the resolved target dir, checked before any filesystem write. New regression test `test_rejects_dest_folder_that_escapes_target_dir`. Committed (`b9f1d9b`). 55/55 tests passing after the fix.
 - **Deferred, not fixed (narrow, lower severity):** on the cross-filesystem copy path, if `shutil.copy2` and its checksum both succeed but the subsequent `src.unlink()` itself raises `OSError` (e.g. an immutable/read-only source flag), the whole operation is caught by the same `except OSError` and logged `status: "failed"` — but a verified-good copy already landed at `dest`. `undo()` only processes `status == "done"` entries, so that copy becomes untracked. Needs cross-device apply plus a delete-specific permission failure to trigger; same-filesystem is the overwhelmingly common case for a Desktop reorg, so not fixed now.
+
+### Checkpoint 7 (2026-07-18) — Tasks 11-12
+
+`cli.py` (scan/plan/apply/undo subcommands) built per plan, committed (`a2f79e8`). `test_integration.py` (end-to-end round-trip and pass-over-pass score improvement proof) written and passed with **zero implementation changes** — confirming the whole pipeline (scanner → planner → categorizer/critic stubs → executor → undo) actually composes correctly, not just each module in isolation. Committed (`9fdea29`). 62/62 tests passing before review.
+
+`code-review` (medium) + `ponytail-review` run against the diff since `b9f1d9b`. `ponytail-review`: nothing to cut. `code-review` surfaced one real, fixed finding and one deferred lower-priority note:
+
+- **`cmd_apply` had no validation reading `plan.json`** — a malformed or hand-edited plan file (the exact file the design spec expects a human to review before `apply`) threw a raw `json.JSONDecodeError` or `KeyError` instead of a clear message, inconsistent with this codebase's established defensive-error pattern (Checkpoint 2). Fixed: new `_load_plan()` helper catches missing file, invalid JSON, and a missing `"plan"` key, each printing a clear `Error: ...` message and exiting via `SystemExit(1)`. Three new regression tests. Committed (`3aa3b6e`). 65/65 tests passing after the fix.
+- **Deferred, not fixed (UX completeness, not a defect):** `cmd_plan` silently drops `manual_only` files from the plan with no count reported, unlike `cmd_scan` which does report it. Intentional per spec (manual-only files are never auto-categorized), but a user running `plan` directly has no visibility into how many files were excluded. Noted for awareness, not fixed.
+
+**Tasks 1-12 of 13 complete. 65/65 tests passing.** Only Task 13 remains: a manual smoke test against a real synthetic desktop, requiring a real (billed) `ANTHROPIC_API_KEY` call — deliberately deferred to a dedicated, attended session rather than folded into automated TDD execution. The video track (OpenMontage pipeline, see `feedback_video_brand_comedic_authentic` in memory) unblocks once Task 13 passes.
 
 ### Resuming from a fresh session
 
