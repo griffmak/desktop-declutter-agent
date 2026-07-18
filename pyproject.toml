@@ -5,6 +5,7 @@ description = "CLI tool that reorganizes a messy directory via an AI categorize/
 requires-python = ">=3.11"
 dependencies = [
     "anthropic>=0.40.0",
+    "streamlit>=1.32.0",
 ]
 
 [project.optional-dependencies]
