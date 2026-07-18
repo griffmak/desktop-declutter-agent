@@ -1,0 +1,75 @@
+import pytest
+from declutter.api_utils import call_with_retry
+
+
+class FakeAPIError(Exception):
+    def __init__(self, status_code):
+        self.status_code = status_code
+        super().__init__(f"status {status_code}")
+
+
+def test_succeeds_on_first_try():
+    calls = []
+
+    def fn():
+        calls.append(1)
+        return "ok"
+
+    result = call_with_retry(fn)
+    assert result == "ok"
+    assert len(calls) == 1
+
+
+def test_retries_on_429_then_succeeds(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr("declutter.api_utils.time.sleep", lambda s: sleeps.append(s))
+
+    calls = {"n": 0}
+
+    def fn():
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise FakeAPIError(429)
+        return "ok"
+
+    result = call_with_retry(fn)
+    assert result == "ok"
+    assert calls["n"] == 3
+    assert sleeps == [1.5, 3.0]
+
+
+def test_retries_on_529_then_succeeds(monkeypatch):
+    monkeypatch.setattr("declutter.api_utils.time.sleep", lambda s: None)
+    calls = {"n": 0}
+
+    def fn():
+        calls["n"] += 1
+        if calls["n"] < 2:
+            raise FakeAPIError(529)
+        return "ok"
+
+    result = call_with_retry(fn)
+    assert result == "ok"
+
+
+def test_exhausts_retries_and_raises(monkeypatch):
+    monkeypatch.setattr("declutter.api_utils.time.sleep", lambda s: None)
+
+    def fn():
+        raise FakeAPIError(429)
+
+    with pytest.raises(FakeAPIError):
+        call_with_retry(fn)
+
+
+def test_does_not_retry_non_retryable_errors(monkeypatch):
+    monkeypatch.setattr("declutter.api_utils.time.sleep", lambda s: None)
+    calls = {"n": 0}
+
+    def fn():
+        calls["n"] += 1
+        raise FakeAPIError(400)
+
+    with pytest.raises(FakeAPIError):
+        call_with_retry(fn)
+    assert calls["n"] == 1
