@@ -1,5 +1,5 @@
 import pytest
-from declutter.api_utils import call_with_retry
+from declutter.api_utils import call_with_retry, extract_text
 
 
 class FakeAPIError(Exception):
@@ -73,3 +73,33 @@ def test_does_not_retry_non_retryable_errors(monkeypatch):
     with pytest.raises(FakeAPIError):
         call_with_retry(fn)
     assert calls["n"] == 1
+
+
+class FakeBlock:
+    def __init__(self, type_, text=None):
+        self.type = type_
+        if text is not None:
+            self.text = text
+
+
+class FakeResponse:
+    def __init__(self, blocks):
+        self.content = blocks
+
+
+def test_extract_text_finds_text_block_at_index_zero():
+    response = FakeResponse([FakeBlock("text", "hello")])
+    assert extract_text(response) == "hello"
+
+
+def test_extract_text_skips_leading_thinking_block():
+    # extended thinking puts a ThinkingBlock (no .text attribute) before the
+    # actual text block — response.content[0] is not reliably the answer.
+    response = FakeResponse([FakeBlock("thinking"), FakeBlock("text", "hello")])
+    assert extract_text(response) == "hello"
+
+
+def test_extract_text_raises_clear_error_when_no_text_block():
+    response = FakeResponse([FakeBlock("thinking")])
+    with pytest.raises(ValueError, match="no text block"):
+        extract_text(response)

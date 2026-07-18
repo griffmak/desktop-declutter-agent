@@ -1,6 +1,6 @@
 import json
 
-from declutter.api_utils import call_with_retry
+from declutter.api_utils import call_with_retry, extract_text
 
 DEFAULT_MODEL = "claude-sonnet-5"
 
@@ -40,7 +40,7 @@ def propose_plan(manifest, client, model=DEFAULT_MODEL, prior_feedback=None):
         )
 
     response = call_with_retry(_call)
-    text = response.content[0].text.strip()
+    text = extract_text(response).strip()
     try:
         plan = json.loads(text)
     except json.JSONDecodeError as exc:

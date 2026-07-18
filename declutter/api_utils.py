@@ -17,3 +17,12 @@ def call_with_retry(fn, *args, **kwargs):
             if attempt < len(RETRY_DELAYS):
                 time.sleep(RETRY_DELAYS[attempt])
     raise last_exc
+
+
+def extract_text(response) -> str:
+    # extended thinking puts a ThinkingBlock before the actual text block, so
+    # content[0] is not reliably the answer — find the text block by type.
+    for block in response.content:
+        if getattr(block, "type", None) == "text":
+            return block.text
+    raise ValueError("no text block found in API response")
