@@ -1,4 +1,7 @@
 import os
+
+import pytest
+
 from declutter.scanner import scan
 
 
@@ -66,3 +69,51 @@ def test_manifest_includes_metadata_fields(tmp_path):
     assert entry["ext"] == ".txt"
     assert entry["size"] > 0
     assert isinstance(entry["mtime"], float)
+
+
+def test_excludes_case_variant_and_appledouble_metadata_files(tmp_path):
+    (tmp_path / ".ds_store").write_text("junk")
+    (tmp_path / "THUMBS.DB").write_text("junk")
+    (tmp_path / "._resource_fork.txt").write_text("junk")
+    (tmp_path / ".localized").write_text("junk")
+    (tmp_path / "real_file.txt").write_text("data")
+
+    manifest = scan(tmp_path)
+
+    names = [m["name"] for m in manifest]
+    assert names == ["real_file.txt"]
+
+
+def test_raises_clear_error_for_missing_directory(tmp_path):
+    missing = tmp_path / "does-not-exist"
+    with pytest.raises(FileNotFoundError):
+        scan(missing)
+
+
+def test_raises_clear_error_for_file_instead_of_directory(tmp_path):
+    file_path = tmp_path / "not_a_dir.txt"
+    file_path.write_text("data")
+    with pytest.raises(NotADirectoryError):
+        scan(file_path)
+
+
+def test_skips_file_that_disappears_during_scan(tmp_path, monkeypatch):
+    (tmp_path / "a.txt").write_text("A")
+    (tmp_path / "b.txt").write_text("B")
+
+    real_stat = os.stat
+    call_count = {"a.txt": 0}
+
+    def flaky_stat(path, *args, **kwargs):
+        if os.path.basename(str(path)) == "a.txt":
+            call_count["a.txt"] += 1
+            if call_count["a.txt"] == 2:
+                raise FileNotFoundError("vanished between listing and stat")
+        return real_stat(path, *args, **kwargs)
+
+    monkeypatch.setattr(os, "stat", flaky_stat)
+
+    manifest = scan(tmp_path)
+
+    names = [m["name"] for m in manifest]
+    assert names == ["b.txt"]

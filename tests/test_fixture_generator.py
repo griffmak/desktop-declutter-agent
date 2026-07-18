@@ -1,3 +1,5 @@
+import pytest
+
 from declutter.fixture_generator import generate_fixture
 
 
@@ -45,3 +47,19 @@ def test_files_have_nonzero_size(tmp_path):
     generate_fixture(target, mess_level="light", seed=42)
     for p in target.iterdir():
         assert p.stat().st_size > 0
+
+
+def test_raises_clear_error_for_invalid_mess_level(tmp_path):
+    with pytest.raises(ValueError):
+        generate_fixture(tmp_path / "desktop", mess_level="extreme", seed=1)
+
+
+def test_clears_existing_directory_contents_before_generating(tmp_path):
+    target = tmp_path / "desktop"
+    target.mkdir()
+    (target / "leftover.txt").write_text("stale")
+
+    generate_fixture(target, mess_level="light", seed=42)
+
+    names = [p.name for p in target.iterdir()]
+    assert "leftover.txt" not in names
