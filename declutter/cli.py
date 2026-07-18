@@ -68,13 +68,30 @@ def cmd_plan(args):
     print(f"\nPlan written to {args.out}")
 
 
+def _load_plan(plan_file):
+    try:
+        text = Path(plan_file).read_text()
+    except FileNotFoundError:
+        print(f"Error: plan file not found: {plan_file}")
+        raise SystemExit(1)
+    try:
+        plan_data = json.loads(text)
+    except json.JSONDecodeError as exc:
+        print(f"Error: {plan_file} is not valid JSON: {exc}")
+        raise SystemExit(1)
+    if not isinstance(plan_data, dict) or "plan" not in plan_data:
+        print(f"Error: {plan_file} is missing the expected \"plan\" key")
+        raise SystemExit(1)
+    return plan_data["plan"]
+
+
 def cmd_apply(args):
-    plan_data = json.loads(Path(args.plan_file).read_text())
+    plan = _load_plan(args.plan_file)
     if not args.yes:
-        print(_render_tree(plan_data["plan"], args.directory))
+        print(_render_tree(plan, args.directory))
         print("\nRe-run with --yes to apply this plan.")
         return
-    executor.apply_plan(plan_data["plan"], args.directory, args.undo_log)
+    executor.apply_plan(plan, args.directory, args.undo_log)
     print(f"Applied plan. Undo log: {args.undo_log}")
 
 

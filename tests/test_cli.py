@@ -1,6 +1,8 @@
 import json
 from unittest.mock import patch
 
+import pytest
+
 from declutter.cli import main
 
 
@@ -46,6 +48,38 @@ def test_apply_with_yes_calls_executor(tmp_path):
         mock_apply.assert_called_once_with(
             plan_data["plan"], str(tmp_path), str(undo_log)
         )
+
+
+def test_apply_with_missing_plan_file_shows_clear_error(tmp_path, capsys):
+    missing_file = tmp_path / "does_not_exist.json"
+
+    with pytest.raises(SystemExit):
+        main(["apply", str(missing_file), str(tmp_path)])
+
+    out = capsys.readouterr().out
+    assert "not found" in out.lower()
+
+
+def test_apply_with_malformed_json_shows_clear_error(tmp_path, capsys):
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text("not json")
+
+    with pytest.raises(SystemExit):
+        main(["apply", str(plan_file), str(tmp_path)])
+
+    out = capsys.readouterr().out
+    assert "not valid json" in out.lower()
+
+
+def test_apply_with_missing_plan_key_shows_clear_error(tmp_path, capsys):
+    plan_file = tmp_path / "plan.json"
+    plan_file.write_text(json.dumps({"wrong_key": []}))
+
+    with pytest.raises(SystemExit):
+        main(["apply", str(plan_file), str(tmp_path)])
+
+    out = capsys.readouterr().out
+    assert "plan" in out.lower()
 
 
 def test_undo_calls_executor_undo(tmp_path):
