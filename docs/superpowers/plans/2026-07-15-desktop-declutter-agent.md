@@ -59,7 +59,7 @@ Each module has one responsibility and is testable in isolation via dependency i
 - Create: `.gitignore`
 - Create: `README.md`
 
-- [ ] **Step 1: Write `pyproject.toml`**
+- [x] **Step 1: Write `pyproject.toml`**
 
 ```toml
 [project]
@@ -85,14 +85,14 @@ build-backend = "setuptools.build_meta"
 include = ["declutter*"]
 ```
 
-- [ ] **Step 2: Write `declutter/__init__.py`**
+- [x] **Step 2: Write `declutter/__init__.py`**
 
 ```python
 ```
 
 (empty file — marks `declutter` as a package)
 
-- [ ] **Step 3: Write `.gitignore`**
+- [x] **Step 3: Write `.gitignore`**
 
 ```
 __pycache__/
@@ -106,7 +106,7 @@ plan.json
 undo.jsonl
 ```
 
-- [ ] **Step 4: Write `README.md`**
+- [x] **Step 4: Write `README.md`**
 
 ```markdown
 # Desktop Declutter Agent
@@ -138,7 +138,7 @@ check https://docs.anthropic.com/en/docs/about-claude/models before a real (non-
     pytest
 ```
 
-- [ ] **Step 5: Create venv and install**
+- [x] **Step 5: Create venv and install**
 
 ```bash
 cd /Users/griffinmaklansky/dev/desktop-declutter-agent
@@ -149,7 +149,7 @@ pip install -e ".[dev]"
 
 Expected: install succeeds, `pytest --version` works inside the venv.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add pyproject.toml declutter/__init__.py .gitignore README.md
@@ -164,7 +164,7 @@ git commit -m "chore: project scaffolding"
 - Create: `declutter/privacy_filter.py`
 - Test: `tests/test_privacy_filter.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_privacy_filter.py
@@ -200,12 +200,12 @@ def test_case_insensitive():
     assert is_sensitive("TAX_RETURN_2024.PDF") is True
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_privacy_filter.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.privacy_filter'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/privacy_filter.py
@@ -229,12 +229,12 @@ def is_sensitive(filename: str) -> bool:
     return any(keyword in lowered for keyword in SENSITIVE_KEYWORDS)
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_privacy_filter.py -v`
 Expected: PASS (6 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/privacy_filter.py tests/test_privacy_filter.py
@@ -249,7 +249,7 @@ git commit -m "feat: add filename privacy filter"
 - Create: `declutter/fixture_generator.py`
 - Test: `tests/test_fixture_generator.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_fixture_generator.py
@@ -302,12 +302,12 @@ def test_files_have_nonzero_size(tmp_path):
         assert p.stat().st_size > 0
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_fixture_generator.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.fixture_generator'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/fixture_generator.py
@@ -373,12 +373,12 @@ def generate_fixture(target_dir, mess_level: str, seed: int) -> None:
         path.write_bytes(bytes(rng.getrandbits(8) for _ in range(content_size)))
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_fixture_generator.py -v`
 Expected: PASS (5 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/fixture_generator.py tests/test_fixture_generator.py
@@ -393,7 +393,7 @@ git commit -m "feat: add seeded synthetic messy-desktop fixture generator"
 - Create: `declutter/scanner.py`
 - Test: `tests/test_scanner.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_scanner.py
@@ -467,12 +467,12 @@ def test_manifest_includes_metadata_fields(tmp_path):
     assert isinstance(entry["mtime"], float)
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_scanner.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.scanner'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/scanner.py
@@ -505,12 +505,12 @@ def scan(directory) -> list[dict]:
     return manifest
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_scanner.py -v`
 Expected: PASS (6 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/scanner.py tests/test_scanner.py
@@ -2023,3 +2023,52 @@ Plan complete and saved to `docs/superpowers/plans/2026-07-15-desktop-declutter-
 2. **Inline Execution** — Execute tasks in this session using executing-plans, batch execution with checkpoints.
 
 Which approach?
+
+**Decision (2026-07-18): Inline Execution.** The plan above is fully code-complete with zero ambiguity — every task has concrete code and tests already written, so there's no exploration for a subagent's fresh context to add value on, and the tasks are strictly sequential (no parallelism to exploit). Subagent-driven's cost (fresh cold-start + review per task) buys nothing here that running the already-written code directly doesn't.
+
+---
+
+## Execution Log
+
+### Checkpoint Schedule
+
+13 tasks batched into 8 human checkpoints. A `code-review` skill pass (8-angle finder + 1-vote verify) runs before 6 of the 8 — skipped only where the diff is too mechanical to yield real findings, or where there's no diff at all.
+
+| # | Tasks | Code-review? |
+|---|---|---|
+| 1 | 1-2: scaffolding, `privacy_filter.py` | No — trivial |
+| 2 | 3-4: `fixture_generator.py`, `scanner.py` | Yes |
+| 3 | 5: `metrics.py` | Yes |
+| 4 | 6-8: `api_utils.py`, `categorizer.py`, `critic.py` | Yes |
+| 5 | 9: `planner.py` | Yes |
+| 6 | 10: `executor.py` | Yes |
+| 7 | 11-12: `cli.py`, integration tests | Yes |
+| 8 | 13: manual smoke test | No — live run, not a diff |
+
+**Review lens:** the `ponytail` plugin (`DietrichGebert/ponytail`, already installed at project scope, v4.8.3) layered on top of `code-review` — a YAGNI/minimal-code discipline (does this need to exist → already in the codebase → stdlib → native → dependency → one-line → minimum), reviewed alongside `code-review`'s correctness-angle findings, not in place of them.
+
+### Checkpoint 1 (2026-07-18) — Tasks 1-2
+
+Scaffolding installed, `privacy_filter.py` built. No code-review (trivial/deterministic).
+
+**Bug caught during TDD (not a review finding — the plan's own Step 4 test run failed):** the SSN regex `\b\d{3}-\d{2}-\d{4}\b` never matched `123-45-6789_scan.pdf` — the trailing `\b` doesn't fire before an underscore (`_` counts as a word character in regex, so `6789_` has no boundary). Fixed by replacing the trailing `\b` with a `(?!\d)` negative lookahead. 6/6 tests passing.
+
+### Checkpoint 2 (2026-07-18) — Tasks 3-4
+
+`fixture_generator.py` and `scanner.py` built exactly per plan, then reviewed. `code-review` (8 finder angles + verify) surfaced 8 findings; fixed the concrete ones:
+
+1. **`scanner.py` TOCTOU race** — `is_symlink()`/`is_file()`/`stat()` could each raise if a file vanished between `iterdir()`'s listing and these calls (browser download completing, cloud sync, user deleting mid-scan), crashing the whole scan. Fixed: wrapped the per-entry checks in `try/except OSError: continue` so one vanishing file is skipped, not fatal.
+2. **`scanner.py` OS-metadata exclusion too narrow** — exact-case match on `.DS_Store`/`Thumbs.db`/`desktop.ini` only, missing case variants and macOS AppleDouble `._*` sidecar files / `.localized` (common whenever files cross to/from non-native filesystems — USB drives, zip extracts, network shares). Fixed: case-insensitive match plus an explicit `._` prefix check.
+3. **`fixture_generator.py` didn't clear the target directory** before writing, so regenerating the same seed on the same path (e.g. a filming retake) would accumulate files instead of resetting to the exact seeded state the spec promises. Fixed: `shutil.rmtree` the target dir if it exists, then recreate.
+4. **`scanner.py` no path validation** — a missing/non-directory target crashed with a raw `FileNotFoundError`/`NotADirectoryError`. Fixed: explicit checks with clear error messages.
+5. **`fixture_generator.py` bare `KeyError`** on an invalid `mess_level`. Fixed: explicit `ValueError` with the valid options listed.
+6. **`fixture_generator.py` parallel dicts** (`CATEGORY_TEMPLATES`/`EXTENSIONS`) that had to stay in sync by category key. Fixed: merged into one `CATEGORIES` dict (`{"templates": [...], "ext": "..."}` per category).
+7. **`fixture_generator.py` reinvented `rng.randbytes()`** with a manual per-byte generator expression. Fixed: use the stdlib method directly.
+
+Added 6 regression tests covering all of the above (case-variant/AppleDouble exclusion, missing/non-directory path errors, the vanishing-file race via a call-counting `os.stat` monkeypatch, invalid `mess_level`, directory-clearing). Full suite: 23/23 passing.
+
+**Deferred, not fixed (forward-looking, not a bug in this diff):** tracing `scanner.py`'s output into the not-yet-built `planner.py` (Task 9) showed that `compute_metrics` (Task 5) hardcodes `passes_threshold=False` for an empty manifest, so an empty or entirely-privacy-filtered scan will burn 3 real wasted Claude API calls in `planner.run()` before reporting non-convergence. **To fix when building Task 9 / Checkpoint 5:** add an early-return guard in `planner.run()` for an empty `manifest`/`eligible` list, short-circuiting before any categorize/critique calls.
+
+### Resuming from a fresh session
+
+A new session can pick this up at any checkpoint with zero conversational context: read this Execution Log for what's done and why, run `git log --oneline` and `pytest -v` in `~/dev/desktop-declutter-agent` to confirm current state matches, then continue with the next unchecked task's Steps above. `wiki/pages/tools/desktop-declutter-agent.md` in the ai-workspace repo carries the same information for cross-project visibility.
