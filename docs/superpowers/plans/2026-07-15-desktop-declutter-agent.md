@@ -1937,7 +1937,7 @@ git commit -m "test: add end-to-end round-trip and pass-over-pass improvement pr
 
 **Files:** none created — manual verification only.
 
-- [ ] **Step 1: Generate a real fixture on disk**
+- [x] **Step 1: Generate a real fixture on disk**
 
 ```bash
 source .venv/bin/activate
@@ -1947,7 +1947,7 @@ ls /tmp/fake-desktop | wc -l
 
 Expected: a directory of ~80 fake files with varied names, including some sensitive-looking ones.
 
-- [ ] **Step 2: Run scan against it**
+- [x] **Step 2: Run scan against it**
 
 ```bash
 declutter scan /tmp/fake-desktop
@@ -1955,7 +1955,7 @@ declutter scan /tmp/fake-desktop
 
 Expected: prints file count, eligible vs. manual-review split, flags sensitive-looking filenames as `[MANUAL REVIEW]`.
 
-- [ ] **Step 3: Run plan against it (requires `ANTHROPIC_API_KEY` — real, billed API call)**
+- [x] **Step 3: Run plan against it (requires `ANTHROPIC_API_KEY` — real, billed API call)**
 
 ```bash
 export ANTHROPIC_API_KEY=sk-...
@@ -1964,7 +1964,7 @@ declutter plan /tmp/fake-desktop --out /tmp/fake-desktop-plan.json
 
 Expected: a rendered folder tree prints, `plan.json` is written, and the output reports whether it converged and in how many passes.
 
-- [ ] **Step 4: Preview apply (no `--yes`) then apply for real**
+- [x] **Step 4: Preview apply (no `--yes`) then apply for real**
 
 ```bash
 declutter apply /tmp/fake-desktop-plan.json /tmp/fake-desktop
@@ -1974,7 +1974,7 @@ ls -R /tmp/fake-desktop
 
 Expected: first call only previews (no files moved). Second call reorganizes the directory into the proposed folders.
 
-- [ ] **Step 5: Undo and confirm restoration**
+- [x] **Step 5: Undo and confirm restoration**
 
 ```bash
 declutter undo /tmp/fake-desktop-undo.jsonl
@@ -1983,7 +1983,7 @@ ls /tmp/fake-desktop
 
 Expected: all files back at the top level, folder structure removed (or empty), nothing lost.
 
-- [ ] **Step 6: Clean up and note the result**
+- [x] **Step 6: Clean up and note the result**
 
 ```bash
 rm -rf /tmp/fake-desktop /tmp/fake-desktop-plan.json /tmp/fake-desktop-undo.jsonl
@@ -2112,6 +2112,21 @@ Added 6 regression tests covering all of the above (case-variant/AppleDouble exc
 - **Deferred, not fixed (UX completeness, not a defect):** `cmd_plan` silently drops `manual_only` files from the plan with no count reported, unlike `cmd_scan` which does report it. Intentional per spec (manual-only files are never auto-categorized), but a user running `plan` directly has no visibility into how many files were excluded. Noted for awareness, not fixed.
 
 **Tasks 1-12 of 13 complete. 65/65 tests passing.** Only Task 13 remains: a manual smoke test against a real synthetic desktop, requiring a real (billed) `ANTHROPIC_API_KEY` call — deliberately deferred to a dedicated, attended session rather than folded into automated TDD execution. The video track (OpenMontage pipeline, see `feedback_video_brand_comedic_authentic` in memory) unblocks once Task 13 passes.
+
+### Checkpoint 8 / Task 13 (2026-07-18) — Manual smoke test — PASSED
+
+Ran the full manual smoke test live, attended, against a real 80-file synthetic desktop (`fixture_generator.generate_fixture('/tmp/fake-desktop', mess_level='heavy', seed=99)`) with a real `ANTHROPIC_API_KEY`.
+
+**Real bug caught and fixed — exactly what this task exists for:** `declutter plan` crashed immediately on the very first live call: `AttributeError: 'ThinkingBlock' object has no attribute 'text'`. Both `categorizer.py` and `critic.py` assumed `response.content[0]` was always the text block — true in every mocked test (the hand-written `FakeResponse` doubles only ever modeled a single text block), false against the real API, which puts a `ThinkingBlock` (extended thinking, no `.text` attribute) before the actual answer. Fixed with a shared `extract_text(response)` helper in `api_utils.py` that scans `response.content` for the block with `type == "text"` instead of trusting position. Updated both callers, added 3 new tests (`test_api_utils.py`) plus a regression test in each of `test_categorizer.py`/`test_critic.py` that models a leading `ThinkingBlock` in the fake response. Committed (`1881a26`). **70/70 tests passing.**
+
+**Smoke test result after the fix, full pipeline verified live:**
+- `scan`: 80 files, 64 eligible / 16 routed to manual review — all tax returns, bank statements, medical records, and the passport scan correctly flagged, nothing sensitive left the machine.
+- `plan`: **converged on pass 1** — deterministic score 1.0 (10 folders, max bucket 18.75%, zero collisions, depth 2), critic score 0.97. Taxonomy was genuinely sensible (Documents split into Drafts/Invoices/Meeting Notes/Project Notes/Receipts, Photos split into Family/Vacation, Installers and Screenshots each their own folder).
+- `apply` preview (no `--yes`): correctly did not touch the filesystem.
+- `apply --yes`: all 64 eligible files moved into their proposed folders; undo log showed 64/64 `"done"`; the 16 manual-review files stayed untouched at the top level (never having been sent to the categorizer in the first place).
+- `undo`: full restoration — all 80 files back at the top level; leftover empty directory shells (`Documents/`, `Photos/`, etc.) confirmed empty and expected (documented, tested behavior — `undo` moves files back but doesn't rmdir the folders it created).
+
+**Tool is done. Tasks 1-13 of 13 complete, 70/70 tests passing.** The video track is now unblocked.
 
 ### Resuming from a fresh session
 
