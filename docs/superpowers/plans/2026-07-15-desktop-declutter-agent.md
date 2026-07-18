@@ -701,7 +701,7 @@ git commit -m "feat: add deterministic taxonomy scorer"
 - Create: `declutter/api_utils.py`
 - Test: `tests/test_api_utils.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_api_utils.py
@@ -782,12 +782,12 @@ def test_does_not_retry_non_retryable_errors(monkeypatch):
     assert calls["n"] == 1
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_api_utils.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.api_utils'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/api_utils.py
@@ -812,12 +812,12 @@ def call_with_retry(fn, *args, **kwargs):
     raise last_exc
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_api_utils.py -v`
 Expected: PASS (5 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/api_utils.py tests/test_api_utils.py
@@ -832,7 +832,7 @@ git commit -m "feat: add retry wrapper for external API calls"
 - Create: `declutter/categorizer.py`
 - Test: `tests/test_categorizer.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_categorizer.py
@@ -912,12 +912,12 @@ def test_raises_clear_error_on_malformed_json():
         assert "malformed" in str(exc).lower()
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_categorizer.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.categorizer'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/categorizer.py
@@ -971,12 +971,12 @@ def propose_plan(manifest, client, model=DEFAULT_MODEL, prior_feedback=None):
     return plan
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_categorizer.py -v`
 Expected: PASS (4 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/categorizer.py tests/test_categorizer.py
@@ -991,7 +991,7 @@ git commit -m "feat: add Claude-backed taxonomy categorizer"
 - Create: `declutter/critic.py`
 - Test: `tests/test_critic.py`
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 ```python
 # tests/test_critic.py
@@ -1067,12 +1067,12 @@ def test_clamps_score_into_valid_range():
     assert result["score"] == 1.0
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `pytest tests/test_critic.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'declutter.critic'`
 
-- [ ] **Step 3: Write minimal implementation**
+- [x] **Step 3: Write minimal implementation**
 
 ```python
 # declutter/critic.py
@@ -1123,12 +1123,12 @@ def score_plan(manifest, plan, client, model=DEFAULT_MODEL):
     return result
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `pytest tests/test_critic.py -v`
 Expected: PASS (4 passed)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/critic.py tests/test_critic.py
@@ -2071,11 +2071,21 @@ Added 6 regression tests covering all of the above (case-variant/AppleDouble exc
 
 **Deferred, not fixed (forward-looking, not a bug in this diff):** tracing `scanner.py`'s output into the not-yet-built `planner.py` (Task 9) showed that `compute_metrics` (Task 5) hardcodes `passes_threshold=False` for an empty manifest, so an empty or entirely-privacy-filtered scan will burn 3 real wasted Claude API calls in `planner.run()` before reporting non-convergence. **To fix when building Task 9 / Checkpoint 5:** add an early-return guard in `planner.run()` for an empty `manifest`/`eligible` list, short-circuiting before any categorize/critique calls.
 
-### Checkpoint 3 (2026-07-18) — Task 5 — CODE DONE, REVIEW PENDING
+### Checkpoint 3 (2026-07-18) — Task 5
 
 `metrics.py` (the deterministic taxonomy scorer, load-bearing evidence for the video's honesty claim) built exactly per plan: test written, verified failing, implemented, verified passing (6/6), committed (`dea70b8`). 29/29 tests passing total across the whole suite.
 
-**Not yet done:** `code-review` and `ponytail-review` haven't been run on this diff yet. Next action for whoever picks this up: run both against the diff since `f5892c9` (the Checkpoint 2 commit), fix any real findings, present to Griffin, then move to Checkpoint 4.
+`code-review` (medium) + `ponytail-review` run against the diff since `f5892c9`. `ponytail-review`: nothing to cut ("Lean already. Ship."). `code-review`: one PLAUSIBLE, non-blocking finding — `max_bucket_pct` in `compute_metrics` divides by `len(manifest)` while `folder_counts` is built from `plan`; the two collections are assumed equal-length in every current test, but no caller exists yet to prove that assumption (`planner.py` is Task 9). Not fixed now — nothing to fix in `metrics.py`'s own contract — but flagged for attention at Checkpoint 5 alongside the already-deferred empty-manifest guard, since both concern what shape `planner.py` actually passes in.
+
+### Checkpoint 4 (2026-07-18) — Tasks 6-8
+
+`api_utils.py` (shared retry wrapper), `categorizer.py` (Claude taxonomy proposal), `critic.py` (Claude semantic judgment) built exactly per plan, each via full TDD (failing test confirmed, minimal implementation, passing test confirmed), committed individually (`7041a63`, `abb3e78`, `31d8f82`). 42/42 tests passing total.
+
+`code-review` (medium) + `ponytail-review` run against the diff since `dd71337`. Both surfaced the same underlying issue from different angles:
+
+- **`categorizer.py` and `critic.py` both hand-built JSON-like prompt strings with f-string interpolation** (`f'{{"src_path": "{m["src_path"]}", ...}}'`) instead of `json.dumps(...)` (already imported in both files). `code-review` flagged it PLAUSIBLE as a correctness gap — a filename containing a literal double quote or backslash (legal on macOS/Linux) would produce a structurally broken prompt fragment sent to Claude, no Python crash but corrupted input. `ponytail-review` flagged the same lines as `stdlib:` — reinventing JSON serialization the stdlib already does. Fixed: both now build the line dict and pass it through `json.dumps(...)`, which also closes the quote-escaping gap as a side effect. Committed (`8a8958d`). 42/42 still passing after the fix.
+
+**Secondary note, not fixed (lower confidence, no caller yet):** `propose_plan` and `score_plan` trust `json.loads` output's shape without validating it — e.g. `score_plan` would raise a bare `KeyError` if Claude's JSON response omitted `"score"`, inconsistent with this codebase's established pattern (from Checkpoint 2) of clear errors over bare exceptions. No caller exists yet (`planner.py` is Task 9), so this rides along to Checkpoint 5 rather than blocking now.
 
 ### Resuming from a fresh session
 
