@@ -55,7 +55,7 @@ div[data-testid="stAppViewContainer"] {
 }
 
 .corner-bot { display:flex; flex-direction:column; align-items:center; gap:6px; }
-.bender { width:80px; height:108px; position:relative; transform:scale(0.85); transform-origin:top center; }
+.bender { width:80px; height:108px; position:relative; scale:0.85; transform-origin:top center; }
 .bender .antenna-stem { position:absolute; top:-2px; left:60px; width:4px; height:16px; background:#b8c2cc; transform-origin:bottom; }
 .bender .antenna-tip { position:absolute; width:9px; height:9px; background:#ffd23f; border-radius:50%; }
 .bender .head { position:absolute; top:6px; left:18px; width:64px; height:46px; background:#c9d2da; border-radius:26px 26px 20px 20px; box-shadow: inset -8px -10px 0 #8b97a3, 0 2px 0 #6b7a87; }
@@ -77,19 +77,19 @@ div[data-testid="stAppViewContainer"] {
 @keyframes pulse { 0%,100% { box-shadow:0 0 8px #ffd23f; } 50% { box-shadow:0 0 18px #ffd23f; } }
 @keyframes bob { 0%,100% { transform:translateY(0) rotate(-3deg); } 50% { transform:translateY(-10px) rotate(-3deg); } }
 
-.pose-idle .bender { animation: float 2.6s ease-in-out infinite; }
+.bender.pose-idle { animation: float 2.6s ease-in-out infinite; }
 .pose-idle .antenna-stem { transform:rotate(20deg); } .pose-idle .antenna-tip { top:-14px; left:74px; }
 .pose-idle .pupil.l { top:23px; left:36px; } .pose-idle .pupil.r { top:23px; left:56px; }
 .pose-idle .arm.l { left:-2px; transform:rotate(-8deg); } .pose-idle .arm.r { right:-2px; transform:rotate(8deg); }
 
-.pose-working .bender { animation: float 2.6s ease-in-out infinite; }
+.bender.pose-working { animation: float 2.6s ease-in-out infinite; }
 .pose-working .antenna-stem { transform:rotate(20deg); animation: pulse 1s ease-in-out infinite; border-radius:50%; }
 .pose-working .antenna-tip { top:-14px; left:74px; animation: pulse 1s ease-in-out infinite; }
 .pose-working .eyes { animation: searchx 1.2s ease-in-out infinite; }
 .pose-working .pupil.l { top:20px; left:34px; } .pose-working .pupil.r { top:26px; left:58px; }
 .pose-working .arm.l { left:-2px; transform:rotate(-8deg); } .pose-working .arm.r { right:-2px; transform:rotate(8deg); }
 
-.pose-frustrated .bender { transform:rotate(-4deg); }
+.bender.pose-frustrated { rotate:-4deg; }
 .pose-frustrated .antenna-stem { transform:rotate(70deg); top:6px; left:56px; } .pose-frustrated .antenna-tip { top:8px; left:70px; background:#ff4444; box-shadow:0 0 8px #ff4444; }
 .pose-frustrated .eyes { top:22px; height:12px; }
 .pose-frustrated .pupil { background:#ff4444; box-shadow:0 0 6px #ff4444; }
@@ -100,7 +100,7 @@ div[data-testid="stAppViewContainer"] {
 .pose-frustrated .arm.l { left:-2px; top:62px; transform:rotate(-4deg); }
 .pose-frustrated .arm.r { right:-2px; top:62px; transform:rotate(4deg); }
 
-.pose-excited .bender { animation: bob 0.6s ease-in-out infinite; }
+.bender.pose-excited { animation: bob 0.6s ease-in-out infinite; }
 .pose-excited .antenna-stem { transform:rotate(-10deg); animation: pulse 0.5s ease-in-out infinite; }
 .pose-excited .antenna-tip { top:-16px; left:52px; animation: pulse 0.5s ease-in-out infinite; }
 .pose-excited .eyes { top:14px; height:22px; }

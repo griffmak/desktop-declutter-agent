@@ -33,3 +33,21 @@ def test_render_mascot_has_no_blank_lines_in_the_html_block():
     for pose in [IDLE, WORKING, FRUSTRATED, EXCITED]:
         lines = render_mascot(pose).strip("\n").split("\n")
         assert all(line.strip() for line in lines)
+
+
+def test_pose_container_selectors_target_the_combined_class_element():
+    # _BENDER_HTML puts pose and bender on the same element
+    # (class="bender pose-idle"), so the selector must be a compound
+    # selector (no space), not a descendant combinator.
+    for pose in ["idle", "working", "frustrated", "excited"]:
+        assert f".bender.pose-{pose}" in APP_CSS
+        assert f".pose-{pose} .bender" not in APP_CSS
+
+
+def test_bender_base_rule_uses_individual_scale_property():
+    assert "scale:0.85" in APP_CSS.replace(" ", "")
+    assert "transform:scale(0.85)" not in APP_CSS.replace(" ", "")
+
+
+def test_frustrated_tilt_uses_individual_rotate_property():
+    assert ".bender.pose-frustrated{rotate:-4deg;}" in APP_CSS.replace(" ", "").replace("\n", "")
