@@ -1,14 +1,20 @@
-def _real_dialog() -> str:
-    import tkinter as tk
-    from tkinter import filedialog
+import subprocess
+import sys
 
-    root = tk.Tk()
-    root.withdraw()
-    root.attributes("-topmost", True)
-    try:
-        return filedialog.askdirectory()
-    finally:
-        root.destroy()
+_DIALOG_SCRIPT = (
+    "import tkinter as tk\n"
+    "from tkinter import filedialog\n"
+    "root = tk.Tk()\n"
+    "root.withdraw()\n"
+    "root.attributes('-topmost', True)\n"
+    "print(filedialog.askdirectory())\n"
+    "root.destroy()\n"
+)
+
+
+def _real_dialog(run_fn=subprocess.run) -> str:
+    result = run_fn([sys.executable, "-c", _DIALOG_SCRIPT], capture_output=True, text=True)
+    return result.stdout.strip()
 
 
 def pick_folder(dialog_fn=None) -> str | None:
