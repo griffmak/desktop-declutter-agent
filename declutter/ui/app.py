@@ -134,11 +134,6 @@ def _render_pass_rows(container, rows, in_progress: bool):
 
 
 def _judges_header():
-    st.markdown(
-        '<div class="col-header"><span class="ch-label">JUDGE</span>'
-        '<span class="ch-score">QUALITY SCORE</span></div>',
-        unsafe_allow_html=True,
-    )
     col1, col2 = st.columns(2)
     with col1:
         with st.popover("? Judge 1: Rules"):
@@ -153,6 +148,13 @@ def _judges_header():
                 "A second, separate Claude call judges the plan on its own. It "
                 "never sees the first AI's reasoning, just the raw result."
             )
+    # rendered after the popovers so it sits directly above the pass blocks
+    # it labels, not stranded above the popover row
+    st.markdown(
+        '<div class="col-header"><span class="ch-label">JUDGE</span>'
+        '<span class="ch-score">QUALITY SCORE</span></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def _render_tree(plan: list[dict]) -> str:

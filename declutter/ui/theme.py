@@ -19,9 +19,9 @@ div[data-testid="stAppViewContainer"] {
 .judges-banner { font-family:'VT323', monospace; border:1px solid #4b3fa8; border-radius:4px; padding:10px 14px; margin-bottom:14px; font-size:15px; color:#dfeaf0; background:rgba(75,63,168,0.15); }
 .judges-banner b { color:#ffd23f; }
 
-.col-header { display:flex; align-items:center; gap:6px; font-size:10px; letter-spacing:1px; margin-bottom:6px; padding-left:24px; font-family:'Press Start 2P', monospace; }
+.col-header { display:flex; align-items:center; gap:6px; font-size:10px; letter-spacing:1px; margin-top:14px; margin-bottom:2px; padding-left:24px; font-family:'Press Start 2P', monospace; }
 .col-header .ch-label { width:110px; flex-shrink:0; color:#fff; }
-.col-header .ch-score { flex:1; text-align:right; padding-right:38px; color:#fff; }
+.col-header .ch-score { flex:1; text-align:right; padding-right:19px; color:#fff; }
 
 .pass-block { border:1px solid #3a2f8a; border-radius:4px; padding:10px 14px; margin-bottom:10px; }
 .pass-block.pending { opacity:0.35; }
@@ -56,7 +56,7 @@ div[data-testid="stAppViewContainer"] {
   background:rgba(255,68,68,0.15); border:1px solid #ff4444; color:#ff8080;
 }
 
-.corner-bot { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.corner-bot { display:flex; flex-direction:column; align-items:flex-end; gap:6px; margin-top:-104px; margin-right:6px; }
 .bender { width:80px; height:108px; position:relative; scale:0.85; transform-origin:top center; }
 .bender .antenna-stem { position:absolute; top:-2px; left:60px; width:4px; height:16px; background:#b8c2cc; transform-origin:bottom; }
 .bender .antenna-tip { position:absolute; width:9px; height:9px; background:#ffd23f; border-radius:50%; }
