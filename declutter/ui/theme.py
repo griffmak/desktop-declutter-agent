@@ -142,12 +142,26 @@ HERO_CSS = """
 .hero-sub { font-family:'VT323', monospace; color:#7ee8fa; font-size:38px; line-height:1.25; }
 .hero-btn { font-family:'Press Start 2P', monospace; background:transparent; border:3px solid #ffd23f; color:#ffd23f; padding:22px 28px; border-radius:4px; letter-spacing:1px; box-shadow: 0 0 16px rgba(255,210,63,0.3); font-size:19px; width:100%; box-sizing:border-box; }
 
-.hero-bot { scale:2.75; }
+.hero-bot { position:absolute; top:50%; right:280px; translate:0 -50%; scale:2.75; z-index:3; }
+.hero-bot .bot-caption {
+  margin-top:22px; width:fit-content; margin-left:auto; margin-right:auto;
+  border:2px solid #ffd23f; border-radius:4px; padding:4px 12px;
+  background:rgba(5,3,15,0.7); box-shadow:0 0 10px rgba(255,210,63,0.3);
+}
 """
 
 _WIDTH_CONTROL_CSS = """
 div[data-testid="stMainBlockContainer"] { max-width:780px; margin:0 auto; }
 div[data-testid="stMainBlockContainer"]:has(.hero-frame) { max-width:100%; margin:0; padding-left:0; padding-right:0; }
+div[data-testid="stMainBlockContainer"]:has(.hero-frame) div[data-testid="stButton"] {
+  margin-top:-64px; margin-left:8px; margin-bottom:56px; width:260px; position:relative; z-index:5;
+  padding:10px; border:2px solid #4b3fa8; border-radius:8px; background:rgba(27,17,71,0.85);
+}
+div[data-testid="stMainBlockContainer"]:has(.hero-frame) div[data-testid="stButton"] button {
+  font-family:'Press Start 2P', monospace; background:rgba(5,3,15,0.75); border:3px solid #ffd23f;
+  color:#ffd23f; padding:18px 22px; border-radius:4px; letter-spacing:1px;
+  box-shadow: 0 0 16px rgba(255,210,63,0.3); font-size:15px; width:100%;
+}
 """
 
 APP_CSS = APP_CSS.replace("</style>", _WIDTH_CONTROL_CSS + "</style>")
@@ -161,8 +175,9 @@ _BENDER_HTML = """
     <div class="head"></div><div class="eyes"></div>{brow_html}
     <div class="pupil l"></div><div class="pupil r"></div>
     <div class="grille"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-    <div class="neck"></div><div class="arm l"></div><div class="arm r"></div>
+    <div class="neck"></div>
     <div class="body"></div><div class="chest-light"></div><div class="waist"></div>
+    <div class="arm l"></div><div class="arm r"></div>
     <div class="foot l"></div><div class="foot r"></div>
   </div>
   <div class="bot-caption">{caption}</div>
