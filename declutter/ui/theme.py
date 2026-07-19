@@ -169,8 +169,10 @@ button[data-testid="stPopoverButton"] {
   border:2px solid #4b3fa8; color:#8be9fd; border-radius:4px;
 }
 button[data-testid="stPopoverButton"]:hover { border-color:#ffd23f; color:#ffd23f; }
-/* Streamlit nests the label in its own div with its own font-family */
-div[data-testid="stButton"] button *, button[data-testid="stPopoverButton"] * { font-family:inherit; }
+/* Streamlit nests the label in its own div with its own font-family.
+   stIconMaterial must keep its icon font or the ligature name renders as text. */
+div[data-testid="stButton"] button *:not([data-testid="stIconMaterial"]),
+button[data-testid="stPopoverButton"] *:not([data-testid="stIconMaterial"]) { font-family:inherit; }
 
 div[data-testid="stMainBlockContainer"]:has(.hero-frame) div[data-testid="stButton"] {
   margin-top:-100px; margin-left:58px; margin-bottom:56px; width:330px; position:relative; z-index:5;
