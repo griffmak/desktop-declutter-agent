@@ -1,3 +1,5 @@
+from declutter.ui.sprites import render_hero_sprites
+
 APP_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
@@ -109,8 +111,44 @@ div[data-testid="stAppViewContainer"] {
 </style>
 """
 
+HERO_CSS = """
+.hero-frame { position:relative; overflow:hidden; border-radius:6px; border:2px solid #4b3fa8; min-height:620px; }
+.hero-stars { position:absolute; inset:0; pointer-events:none; opacity:0.75; background-image:
+  radial-gradient(1.5px 1.5px at 5% 10%, #fff, transparent), radial-gradient(1px 1px at 10% 25%, #fff, transparent),
+  radial-gradient(1px 1px at 16% 5%, #fff, transparent), radial-gradient(1.5px 1.5px at 22% 40%, #fff, transparent),
+  radial-gradient(1px 1px at 28% 18%, #fff, transparent), radial-gradient(1px 1px at 34% 60%, #fff, transparent),
+  radial-gradient(1.5px 1.5px at 40% 8%, #fff, transparent), radial-gradient(1px 1px at 46% 32%, #fff, transparent),
+  radial-gradient(1px 1px at 52% 50%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 15%, #fff, transparent),
+  radial-gradient(1px 1px at 64% 70%, #fff, transparent), radial-gradient(1px 1px at 70% 28%, #fff, transparent),
+  radial-gradient(1.5px 1.5px at 76% 45%, #fff, transparent), radial-gradient(1px 1px at 82% 12%, #fff, transparent),
+  radial-gradient(1px 1px at 88% 55%, #fff, transparent), radial-gradient(1.5px 1.5px at 94% 30%, #fff, transparent),
+  radial-gradient(1px 1px at 8% 75%, #fff, transparent), radial-gradient(1px 1px at 18% 88%, #fff, transparent),
+  radial-gradient(1.5px 1.5px at 30% 92%, #fff, transparent), radial-gradient(1px 1px at 44% 80%, #fff, transparent),
+  radial-gradient(1px 1px at 56% 90%, #fff, transparent), radial-gradient(1.5px 1.5px at 68% 82%, #fff, transparent),
+  radial-gradient(1px 1px at 78% 95%, #fff, transparent), radial-gradient(1px 1px at 92% 85%, #fff, transparent); }
+.hero-twinkle { position:absolute; width:3px; height:3px; background:#ffd23f; border-radius:50%; box-shadow:0 0 6px #ffd23f; animation: hero-tw 2.4s ease-in-out infinite; }
+@keyframes hero-tw { 0%,100% { opacity:0.3; } 50% { opacity:1; } }
+
+.sprite { position:absolute; image-rendering: pixelated; filter: drop-shadow(0 0 6px rgba(0,0,0,0.6)); }
+@keyframes driftA { 0% { translate:0 0; } 100% { translate:-18px 10px; } }
+@keyframes driftB { 0% { translate:0 0; } 100% { translate:14px -12px; } }
+@keyframes driftC { 0% { translate:0 0; } 100% { translate:-10px -14px; } }
+@keyframes spin-slow { 0% { rotate:0deg; } 100% { rotate:360deg; } }
+
+.hero-stage { display:flex; align-items:center; justify-content:space-between; padding:44px 56px; min-height:620px; box-sizing:border-box; position:relative; gap:24px; }
+.hero-left { flex:1; display:flex; flex-direction:column; gap:34px; z-index:2; max-width:720px; }
+.hero-right { z-index:2; flex-shrink:0; }
+.hero-title { font-family:'Press Start 2P', monospace; color:#ffd23f; letter-spacing:2px; text-shadow: 0 0 28px rgba(255,210,63,0.6); font-size:72px; line-height:1.2; }
+.hero-sub { font-family:'VT323', monospace; color:#7ee8fa; font-size:38px; line-height:1.25; }
+.hero-btn { font-family:'Press Start 2P', monospace; background:transparent; border:3px solid #ffd23f; color:#ffd23f; padding:22px 28px; border-radius:4px; letter-spacing:1px; box-shadow: 0 0 16px rgba(255,210,63,0.3); font-size:19px; width:100%; box-sizing:border-box; }
+
+.hero-bot { scale:2.75; }
+"""
+
+APP_CSS = APP_CSS.replace("</style>", HERO_CSS + "</style>")
+
 _BENDER_HTML = """
-<div class="corner-bot">
+<div class="{wrapper_class}">
   <div class="bender pose-{pose}">
     <div class="antenna-stem"></div><div class="antenna-tip"></div>
     <div class="head"></div><div class="eyes"></div>{brow_html}
@@ -134,7 +172,26 @@ _CAPTIONS = {
 }
 
 
-def render_mascot(pose: str) -> str:
+def render_mascot(pose: str, hero: bool = False) -> str:
     brow_html = _BROW_HTML if pose == "frustrated" else ""
     caption = _CAPTIONS.get(pose, "")
-    return _BENDER_HTML.format(pose=pose, brow_html=brow_html, caption=caption)
+    wrapper_class = "hero-bot" if hero else "corner-bot"
+    return _BENDER_HTML.format(pose=pose, brow_html=brow_html, caption=caption, wrapper_class=wrapper_class)
+
+
+_HERO_TWINKLES = [
+    (15, 20, 0), (55, 48, 0.9), (80, 35, 1.7), (30, 88, 0.5),
+]
+
+
+def render_hero_stage(pose: str) -> str:
+    twinkles = "".join(
+        f'<div class="hero-twinkle" style="top:{top}%; left:{left}%; animation-delay:{delay}s;"></div>'
+        for top, left, delay in _HERO_TWINKLES
+    )
+    return (
+        '<div class="hero-stars"></div>'
+        + twinkles
+        + render_hero_sprites()
+        + render_mascot(pose, hero=True)
+    )

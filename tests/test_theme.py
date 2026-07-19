@@ -1,5 +1,5 @@
 from declutter.ui.mascot import IDLE, WORKING, FRUSTRATED, EXCITED
-from declutter.ui.theme import APP_CSS, render_mascot
+from declutter.ui.theme import APP_CSS, render_mascot, HERO_CSS, render_hero_stage
 
 
 def test_app_css_contains_key_selectors():
@@ -51,3 +51,37 @@ def test_bender_base_rule_uses_individual_scale_property():
 
 def test_frustrated_tilt_uses_individual_rotate_property():
     assert ".bender.pose-frustrated{rotate:-4deg;}" in APP_CSS.replace(" ", "").replace("\n", "")
+
+
+def test_hero_css_contains_key_selectors():
+    for selector in [
+        ".hero-frame", ".hero-stage", ".hero-bot", ".hero-title", ".hero-sub",
+        ".hero-btn", ".hero-stars", ".hero-twinkle",
+    ]:
+        assert selector in HERO_CSS
+
+
+def test_hero_bot_scale_does_not_use_transform_shorthand():
+    # must compose with the individual `scale`/`rotate` properties from
+    # Task 1's fix instead of fighting them via the `transform` shorthand
+    assert "transform:" not in HERO_CSS.replace(" ", "").split(".hero-bot")[1].split("}")[0]
+
+
+def test_render_mascot_hero_flag_defaults_to_corner_bot():
+    from declutter.ui.theme import render_mascot
+    assert "corner-bot" in render_mascot(IDLE)
+    assert "hero-bot" not in render_mascot(IDLE)
+
+
+def test_render_mascot_hero_true_uses_hero_bot_wrapper():
+    from declutter.ui.theme import render_mascot
+    assert "hero-bot" in render_mascot(IDLE, hero=True)
+    assert "corner-bot" not in render_mascot(IDLE, hero=True)
+
+
+def test_render_hero_stage_includes_starfield_sprites_and_mascot():
+    html = render_hero_stage(IDLE)
+    assert "hero-stars" in html
+    assert "hero-twinkle" in html
+    assert "sprite-ufo.png" in html  # from render_hero_sprites()
+    assert "hero-bot" in html
