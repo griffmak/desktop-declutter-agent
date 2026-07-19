@@ -145,6 +145,13 @@ HERO_CSS = """
 .hero-bot { scale:2.75; }
 """
 
+_WIDTH_CONTROL_CSS = """
+div[data-testid="stMainBlockContainer"] { max-width:780px; margin:0 auto; }
+div[data-testid="stMainBlockContainer"]:has(.hero-frame) { max-width:100%; margin:0; padding-left:0; padding-right:0; }
+"""
+
+APP_CSS = APP_CSS.replace("</style>", _WIDTH_CONTROL_CSS + "</style>")
+
 APP_CSS = APP_CSS.replace("</style>", HERO_CSS + "</style>")
 
 _BENDER_HTML = """

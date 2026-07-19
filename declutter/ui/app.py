@@ -6,6 +6,7 @@ import streamlit as st
 
 from declutter import categorizer, critic, executor, metrics, planner, scanner
 from declutter.ui import mascot, render, session
+from declutter.ui import theme
 from declutter.ui.folder_picker import pick_folder
 from declutter.ui.theme import APP_CSS, render_mascot
 
@@ -38,9 +39,17 @@ def _title():
 
 
 def _screen_folder_picker():
-    _title()
-    st.markdown(render_mascot(mascot.mascot_pose_for(st.session_state.status)),
-                unsafe_allow_html=True)
+    pose = mascot.mascot_pose_for(st.session_state.status)
+    st.markdown(
+        '<div class="hero-frame">'
+        + theme.render_hero_stage(pose)
+        + '<div class="hero-stage">'
+        + '<div class="hero-left">'
+        + '<div class="hero-title">THE FILE<br>SORTER</div>'
+        + "<div class=\"hero-sub\">Point me at a messy folder.<br>I'll take it from here.</div>"
+        + "</div><div class=\"hero-right\"></div></div></div>",
+        unsafe_allow_html=True,
+    )
     if st.button("CHOOSE A FOLDER"):
         chosen = pick_folder()
         if chosen:
@@ -289,7 +298,7 @@ def _screen_apply():
 
 
 def main():
-    st.set_page_config(page_title="The File Sorter", page_icon="\U0001F47E")
+    st.set_page_config(page_title="The File Sorter", page_icon="\U0001F47E", layout="wide")
     st.markdown(APP_CSS, unsafe_allow_html=True)
     _init_state()
 
