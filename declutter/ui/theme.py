@@ -113,8 +113,7 @@ _BENDER_HTML = """
 <div class="corner-bot">
   <div class="bender pose-{pose}">
     <div class="antenna-stem"></div><div class="antenna-tip"></div>
-    <div class="head"></div><div class="eyes"></div>
-    {brow_html}
+    <div class="head"></div><div class="eyes"></div>{brow_html}
     <div class="pupil l"></div><div class="pupil r"></div>
     <div class="grille"><span></span><span></span><span></span><span></span><span></span><span></span></div>
     <div class="neck"></div><div class="arm l"></div><div class="arm r"></div>
