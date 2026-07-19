@@ -1,5 +1,7 @@
 # Desktop Declutter Agent — Streamlit Frontend Implementation Plan
 
+**Status (2026-07-19): Tasks 1–8 executed and committed (95/95 tests). Task 9's manual smoke test found 3 real bugs and triggered an approved Screen 1 visual redesign — both are superseded into a dedicated follow-up plan: `docs/superpowers/plans/2026-07-19-desktop-declutter-frontend-fixes.md`. Execute that plan next; this one is otherwise complete.**
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build "The File Sorter," a Streamlit GUI wrapping the existing `declutter` package (scanner/planner/categorizer/critic/executor) with a 4-screen flow (folder picker → scan results → propose plan → apply), so the demo video has a real app to film instead of the CLI.
@@ -28,7 +30,7 @@
 **Interfaces:**
 - Produces: a working `streamlit` import and a working `tkinter` import inside `.venv`, which every later task's manual verification depends on.
 
-- [ ] **Step 1: Add the dependency**
+- [x] **Step 1: Add the dependency**
 
 In `pyproject.toml`, change:
 
@@ -47,17 +49,17 @@ dependencies = [
 ]
 ```
 
-- [ ] **Step 2: Install it into the project's venv**
+- [x] **Step 2: Install it into the project's venv**
 
 Run: `.venv/bin/pip install -e ".[dev]"`
 Expected: installs `streamlit` and its dependencies with no errors, ending in a line like `Successfully installed streamlit-...`
 
-- [ ] **Step 3: Verify both imports work**
+- [x] **Step 3: Verify both imports work**
 
 Run: `.venv/bin/python -c "import streamlit; import tkinter; print('OK')"`
 Expected: prints `OK`. If `tkinter` fails to import (rare on Homebrew Python without `python-tk`), stop and run `brew install python-tk@3.11`, then retry — do not proceed past this step until it prints `OK`, since Task 5 depends on it.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add pyproject.toml
@@ -76,7 +78,7 @@ git commit -m "chore(deps): add streamlit for the frontend"
 - Consumes: nothing new — same `manifest, categorize_fn, critique_fn, compute_metrics_fn, max_passes` as today.
 - Produces: `run(..., on_pass=None)` — when `on_pass` is a callable, it's invoked with the pass's history entry (`{"pass": int, "metrics": dict, "critic_score": float, "combined_score": float}`) immediately after that pass completes, including the pass that causes convergence. Called zero times for an empty manifest. `on_pass=None` (the default) preserves today's exact behavior — this is what Task 8's UI layer will pass a real callback into.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Add to `tests/test_planner.py`:
 
@@ -149,12 +151,12 @@ def test_on_pass_defaults_to_none_and_is_optional():
     assert result.passes == 3
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `.venv/bin/python -m pytest tests/test_planner.py -v -k on_pass`
 Expected: `FAIL` — `TypeError: run() got an unexpected keyword argument 'on_pass'`
 
-- [ ] **Step 3: Add the parameter**
+- [x] **Step 3: Add the parameter**
 
 In `declutter/planner.py`, change the function signature:
 
@@ -175,17 +177,17 @@ Then, immediately after the existing `history.append({...})` block (right before
             on_pass(history[-1])
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `.venv/bin/python -m pytest tests/test_planner.py -v`
 Expected: all tests `PASS`, including the 4 new ones and the pre-existing ones.
 
-- [ ] **Step 5: Run the full suite to confirm no regressions**
+- [x] **Step 5: Run the full suite to confirm no regressions**
 
 Run: `.venv/bin/python -m pytest -v`
 Expected: all tests pass (70 pre-existing + 4 new = 74).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add declutter/planner.py tests/test_planner.py
@@ -204,11 +206,11 @@ git commit -m "feat(planner): add optional on_pass callback for live progress"
 **Interfaces:**
 - Produces: `new_session_paths() -> dict` with keys `"tmp_dir"` (`Path`, a fresh temp directory), `"plan_path"` (`Path`, `tmp_dir / "plan.json"`), `"undo_log_path"` (`Path`, `tmp_dir / "undo.jsonl"`). Task 8 calls this once per new folder selection and stores the result in `st.session_state`.
 
-- [ ] **Step 1: Create the empty package init**
+- [x] **Step 1: Create the empty package init**
 
 Create `declutter/ui/__init__.py` (empty file).
 
-- [ ] **Step 2: Write the failing test**
+- [x] **Step 2: Write the failing test**
 
 Create `tests/test_session.py`:
 
@@ -231,12 +233,12 @@ def test_each_call_gets_its_own_directory():
     assert first["tmp_dir"] != second["tmp_dir"]
 ```
 
-- [ ] **Step 3: Run test to verify it fails**
+- [x] **Step 3: Run test to verify it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_session.py -v`
 Expected: `FAIL` with `ModuleNotFoundError: No module named 'declutter.ui.session'`
 
-- [ ] **Step 4: Write the implementation**
+- [x] **Step 4: Write the implementation**
 
 Create `declutter/ui/session.py`:
 
@@ -254,12 +256,12 @@ def new_session_paths() -> dict:
     }
 ```
 
-- [ ] **Step 5: Run test to verify it passes**
+- [x] **Step 5: Run test to verify it passes**
 
 Run: `.venv/bin/python -m pytest tests/test_session.py -v`
 Expected: both tests `PASS`
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add declutter/ui/__init__.py declutter/ui/session.py tests/test_session.py
@@ -277,7 +279,7 @@ git commit -m "feat(ui): add per-session temp file paths"
 **Interfaces:**
 - Produces: pose constants `IDLE`, `WORKING`, `FRUSTRATED`, `EXCITED` (strings `"idle"`, `"working"`, `"frustrated"`, `"excited"`); status constants `STATUS_IDLE`, `STATUS_PROPOSING`, `STATUS_CONVERGED`, `STATUS_NON_CONVERGED`, `STATUS_APPLIED`; and `mascot_pose_for(status: str) -> str`, which Task 8 calls with `st.session_state.status` to decide which pose CSS class to render.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `tests/test_mascot.py`:
 
@@ -316,12 +318,12 @@ def test_unknown_status_raises_value_error():
         mascot_pose_for("not-a-real-status")
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_mascot.py -v`
 Expected: `FAIL` with `ModuleNotFoundError: No module named 'declutter.ui.mascot'`
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 Create `declutter/ui/mascot.py`:
 
@@ -353,12 +355,12 @@ def mascot_pose_for(status: str) -> str:
         raise ValueError(f"unknown app status: {status!r}") from None
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `.venv/bin/python -m pytest tests/test_mascot.py -v`
 Expected: all 6 tests `PASS`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/ui/mascot.py tests/test_mascot.py
@@ -376,7 +378,7 @@ git commit -m "feat(ui): add mascot pose mapping"
 **Interfaces:**
 - Produces: `pick_folder(dialog_fn=None) -> str | None`. `dialog_fn` defaults to a real `tkinter` dialog opener; tests inject a fake. Returns `None` when the dialog is cancelled (tkinter's `askdirectory()` returns `""` on Cancel), otherwise the chosen path string. Task 8 calls `pick_folder()` with no arguments.
 
-- [ ] **Step 1: Write the failing test**
+- [x] **Step 1: Write the failing test**
 
 Create `tests/test_folder_picker.py`:
 
@@ -392,12 +394,12 @@ def test_returns_none_when_dialog_is_cancelled():
     assert pick_folder(dialog_fn=lambda: "") is None
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_folder_picker.py -v`
 Expected: `FAIL` with `ModuleNotFoundError: No module named 'declutter.ui.folder_picker'`
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 Create `declutter/ui/folder_picker.py`:
 
@@ -421,12 +423,12 @@ def pick_folder(dialog_fn=None) -> str | None:
     return selected or None
 ```
 
-- [ ] **Step 4: Run test to verify it passes**
+- [x] **Step 4: Run test to verify it passes**
 
 Run: `.venv/bin/python -m pytest tests/test_folder_picker.py -v`
 Expected: both tests `PASS` (the real `_real_dialog` is never exercised by these tests, since both inject `dialog_fn` — it gets a manual check in Task 9).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/ui/folder_picker.py tests/test_folder_picker.py
@@ -445,7 +447,7 @@ git commit -m "feat(ui): add native folder picker"
 - Consumes: pass-history entries shaped like `declutter.planner`'s `pass_history` items: `{"pass": int, "metrics": {"score": float, "passes_threshold": bool, ...}, "critic_score": float, "combined_score": float}`.
 - Produces: `build_pass_rows(pass_history: list[dict]) -> list[dict]`, each row `{"pass_num": int, "overall_pct": int, "rules_pct": int, "rules_pass": bool, "ai_pct": int, "ai_pass": bool, "agree": bool, "agreement_text": str}`. Also `pending_row(pass_num: int) -> dict` with the same shape but all score fields `None` and `agreement_text=""`. Task 8 uses both to render the propose-plan screen, including not-yet-run tries.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `tests/test_render.py`:
 
@@ -517,12 +519,12 @@ def test_pending_row_has_no_scores():
     assert row["agreement_text"] == ""
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `.venv/bin/python -m pytest tests/test_render.py -v`
 Expected: `FAIL` with `ModuleNotFoundError: No module named 'declutter.ui.render'`
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 Create `declutter/ui/render.py`:
 
@@ -574,12 +576,12 @@ def pending_row(pass_num: int) -> dict:
     }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `.venv/bin/python -m pytest tests/test_render.py -v`
 Expected: all 7 tests `PASS`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/ui/render.py tests/test_render.py
@@ -598,7 +600,7 @@ git commit -m "feat(ui): add judges-panel scoring and copy logic"
 - Consumes: pose strings from `declutter.ui.mascot` (`IDLE`, `WORKING`, `FRUSTRATED`, `EXCITED`).
 - Produces: `APP_CSS` (str, a full `<style>` block for `st.markdown(APP_CSS, unsafe_allow_html=True)`) and `render_mascot(pose: str) -> str` (an HTML snippet for the Sort-Bot widget in the given pose, for `st.markdown(..., unsafe_allow_html=True)`). Task 8 injects `APP_CSS` once at app start and calls `render_mascot()` on every screen.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `tests/test_theme.py`:
 
@@ -629,12 +631,12 @@ def test_other_poses_have_no_brow_elements():
         assert "brow" not in render_mascot(pose)
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `.venv/bin/python -m pytest tests/test_theme.py -v`
 Expected: `FAIL` with `ModuleNotFoundError: No module named 'declutter.ui.theme'`
 
-- [ ] **Step 3: Write the implementation**
+- [x] **Step 3: Write the implementation**
 
 Create `declutter/ui/theme.py`:
 
@@ -782,12 +784,12 @@ def render_mascot(pose: str) -> str:
     return _BENDER_HTML.format(pose=pose, brow_html=brow_html, caption=caption)
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `.venv/bin/python -m pytest tests/test_theme.py -v`
 Expected: all 4 tests `PASS`
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add declutter/ui/theme.py tests/test_theme.py
@@ -810,7 +812,7 @@ This task has no automated tests — Streamlit's own rendering isn't meaningfull
 
 **Design note on judge explainers:** the approved spec calls for a "?" info button per judge using `st.popover()`. A native `st.popover()` can't be embedded inside an HTML string, and the explainer text is identical on every try, so this implementation renders exactly two popovers once (per judge type, not per try-block) near the column header, instead of repeating one per row per try. `# ponytail: one static explainer per judge type instead of a popover per try-row; upgrade to per-row popovers only if a future need for per-try-specific explanations shows up.`
 
-- [ ] **Step 1: Write `declutter/ui/app.py`**
+- [x] **Step 1: Write `declutter/ui/app.py`**
 
 ```python
 import json
@@ -1117,7 +1119,7 @@ def main():
     screens[st.session_state.screen]()
 ```
 
-- [ ] **Step 2: Write the entry point**
+- [x] **Step 2: Write the entry point**
 
 Create `streamlit_app.py` at the repo root:
 
@@ -1127,12 +1129,12 @@ from declutter.ui.app import main
 main()
 ```
 
-- [ ] **Step 3: Verify the module imports cleanly**
+- [x] **Step 3: Verify the module imports cleanly**
 
 Run: `.venv/bin/python -c "import declutter.ui.app; print('OK')"`
 Expected: prints `OK` with no import errors (this catches typos/syntax errors before the manual smoke test in Task 9).
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add declutter/ui/app.py streamlit_app.py
