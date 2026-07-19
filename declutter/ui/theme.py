@@ -151,16 +151,32 @@ HERO_CSS = """
 """
 
 _WIDTH_CONTROL_CSS = """
+header[data-testid="stHeader"] { display:none; }
+
 div[data-testid="stMainBlockContainer"] { max-width:780px; margin:0 auto; }
 div[data-testid="stMainBlockContainer"]:has(.hero-frame) { max-width:100%; margin:0; padding-left:0; padding-right:0; }
+
+div[data-testid="stButton"] button {
+  font-family:'Press Start 2P', monospace; background:rgba(5,3,15,0.75); border:3px solid #ffd23f;
+  color:#ffd23f; padding:14px 18px; border-radius:4px; letter-spacing:1px;
+  box-shadow: 0 0 16px rgba(255,210,63,0.3); font-size:13px;
+}
+div[data-testid="stButton"] button:hover {
+  background:rgba(255,210,63,0.15); border-color:#fff; color:#fff;
+}
+button[data-testid="stPopoverButton"] {
+  font-family:'VT323', monospace; font-size:19px; background:rgba(27,17,71,0.85);
+  border:2px solid #4b3fa8; color:#8be9fd; border-radius:4px;
+}
+button[data-testid="stPopoverButton"]:hover { border-color:#ffd23f; color:#ffd23f; }
+/* Streamlit nests the label in its own div with its own font-family */
+div[data-testid="stButton"] button *, button[data-testid="stPopoverButton"] * { font-family:inherit; }
+
 div[data-testid="stMainBlockContainer"]:has(.hero-frame) div[data-testid="stButton"] {
-  margin-top:-64px; margin-left:8px; margin-bottom:56px; width:260px; position:relative; z-index:5;
-  padding:10px; border:2px solid #4b3fa8; border-radius:8px; background:rgba(27,17,71,0.85);
+  margin-top:-100px; margin-left:58px; margin-bottom:56px; width:330px; position:relative; z-index:5;
 }
 div[data-testid="stMainBlockContainer"]:has(.hero-frame) div[data-testid="stButton"] button {
-  font-family:'Press Start 2P', monospace; background:rgba(5,3,15,0.75); border:3px solid #ffd23f;
-  color:#ffd23f; padding:18px 22px; border-radius:4px; letter-spacing:1px;
-  box-shadow: 0 0 16px rgba(255,210,63,0.3); font-size:15px; width:100%;
+  padding:18px 22px; font-size:15px; width:100%;
 }
 """
 
