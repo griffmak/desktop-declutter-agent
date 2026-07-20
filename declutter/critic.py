@@ -1,6 +1,6 @@
 import json
 
-from declutter.api_utils import call_with_retry, extract_text
+from declutter.api_utils import call_with_retry, extract_text, parse_json_response
 
 DEFAULT_MODEL = "claude-sonnet-5"
 
@@ -29,7 +29,7 @@ def score_plan(manifest, plan, client, model=DEFAULT_MODEL):
     def _call():
         return client.messages.create(
             model=model,
-            max_tokens=1024,
+            max_tokens=2048,  # small JSON output, but extended-thinking tokens count against this too, so leave headroom above the ~600 thinking overhead
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": prompt}],
         )
@@ -37,7 +37,7 @@ def score_plan(manifest, plan, client, model=DEFAULT_MODEL):
     response = call_with_retry(_call)
     text = extract_text(response).strip()
     try:
-        result = json.loads(text)
+        result = parse_json_response(text)
     except json.JSONDecodeError as exc:
         raise ValueError(f"malformed JSON response from critic: {exc}") from exc
 

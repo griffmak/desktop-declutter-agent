@@ -1,6 +1,6 @@
 import json
 
-from declutter.api_utils import call_with_retry, extract_text
+from declutter.api_utils import call_with_retry, extract_text, parse_json_response
 
 DEFAULT_MODEL = "claude-sonnet-5"
 
@@ -34,7 +34,7 @@ def propose_plan(manifest, client, model=DEFAULT_MODEL, prior_feedback=None):
     def _call():
         return client.messages.create(
             model=model,
-            max_tokens=4096,
+            max_tokens=16384,  # one plan entry per file + extended-thinking tokens both count here; 4096 truncated the JSON on real ~70-file desktops (stop_reason=max_tokens)
             system=SYSTEM_PROMPT,
             messages=[{"role": "user", "content": prompt}],
         )
@@ -42,7 +42,7 @@ def propose_plan(manifest, client, model=DEFAULT_MODEL, prior_feedback=None):
     response = call_with_retry(_call)
     text = extract_text(response).strip()
     try:
-        plan = json.loads(text)
+        plan = parse_json_response(text)
     except json.JSONDecodeError as exc:
         raise ValueError(f"malformed JSON response from categorizer: {exc}") from exc
     return plan

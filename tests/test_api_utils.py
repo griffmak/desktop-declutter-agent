@@ -1,5 +1,5 @@
 import pytest
-from declutter.api_utils import call_with_retry, extract_text
+from declutter.api_utils import call_with_retry, extract_text, parse_json_response
 
 
 class FakeAPIError(Exception):
@@ -103,3 +103,24 @@ def test_extract_text_raises_clear_error_when_no_text_block():
     response = FakeResponse([FakeBlock("thinking")])
     with pytest.raises(ValueError, match="no text block"):
         extract_text(response)
+
+
+def test_parse_json_response_plain():
+    assert parse_json_response('[{"a": 1}]') == [{"a": 1}]
+
+
+def test_parse_json_response_strips_markdown_fence():
+    # the model non-deterministically wraps JSON in a ```json fence
+    fenced = '```json\n[{"src_path": "x", "dest_folder": "Images"}]\n```'
+    assert parse_json_response(fenced) == [{"src_path": "x", "dest_folder": "Images"}]
+
+
+def test_parse_json_response_strips_prose_preamble_and_trailer():
+    wrapped = 'Here is the plan:\n{"score": 0.9}\nHope that helps!'
+    assert parse_json_response(wrapped) == {"score": 0.9}
+
+
+def test_parse_json_response_reraises_when_no_json_present():
+    import json
+    with pytest.raises(json.JSONDecodeError):
+        parse_json_response("no json here at all")
