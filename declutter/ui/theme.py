@@ -57,7 +57,8 @@ div[data-testid="stAppViewContainer"] {
 }
 
 .corner-bot { display:flex; flex-direction:column; align-items:flex-end; gap:6px; margin-top:-104px; margin-right:6px; }
-.bender { width:80px; height:108px; position:relative; scale:0.85; transform-origin:top center; }
+.corner-bot .bot-caption { width:80px; white-space:nowrap; }  /* width matches .bender's layout box so text-align:center centers the caption under the robot; nowrap lets longer captions (WORKING.../NOT GOOD ENOUGH) overflow symmetrically instead of wrapping */
+.bender { width:80px; height:108px; position:relative; translate:-9px 0; scale:0.85; transform-origin:top center; }  /* translate re-centers the art (head/body/chest sit ~9px right of the layout box) so box-centered captions land under the robot's body; individual translate/scale compose with the transform-based pose animations */
 .bender .antenna-stem { position:absolute; top:-2px; left:60px; width:4px; height:16px; background:#b8c2cc; transform-origin:bottom; }
 .bender .antenna-tip { position:absolute; width:9px; height:9px; background:#ffd23f; border-radius:50%; }
 .bender .head { position:absolute; top:6px; left:18px; width:64px; height:46px; background:#c9d2da; border-radius:26px 26px 20px 20px; box-shadow: inset -8px -10px 0 #8b97a3, 0 2px 0 #6b7a87; }
